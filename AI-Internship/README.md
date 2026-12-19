@@ -60,3 +60,17 @@ The six unittest cases check loss and accuracy against known values, learning ov
 After setup, run `.\.venv\Scripts\python.exe browser.py` once from PowerShell. It trains the network and opens three local tabs at http://127.0.0.1:8765 using /digits, /chatbot and /game. Keep the terminal open while using the apps. Press Ctrl+C there to stop the server. If already running, reopen the URLs directly.
 
 The digit explorer cycles through real test images and can jump to mistakes. The chat shortcuts send example prompts. The scoreboard lasts until you refresh or close the game tab.
+
+## Browser screenshots
+
+### Digit explorer
+
+![The network correctly classifies a handwritten 8 with 99.97% confidence](digits/screenshot.png)
+
+### Study Buddy
+
+![Study Buddy answers questions about studying and internship interviews](chatbot/screenshot.png)
+
+### Tic-tac-toe
+
+![A game against Minimax after six moves, with X to play](tictactoe/screenshot.png)
