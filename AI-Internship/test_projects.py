@@ -4,7 +4,7 @@ import numpy as np
 
 from chatbot.bot import respond
 from digits.train import forward, load_data, metrics, train
-from tictactoe.game import minimax, move, result
+from tictactoe.game import choose_square, minimax, move, result
 
 
 class DigitTests(unittest.TestCase):
@@ -51,10 +51,55 @@ class GameTests(unittest.TestCase):
             if turn == human:
                 squares = [i for i in range(9) if board[i] == "."]
             else:
-                squares = [minimax(board, turn)[1]]
+                squares = [choose_square(board, turn, "expert", [0]*9, 0)]
                 self.assertEqual(board[squares[0]], ".")
             for square in squares:
                 explore(move(board, square, turn), "O" if turn == "X" else "X", human)
 
         for mark in ("X", "O"):
             explore("." * 9, "X", mark)
+
+class AdaptiveTests(unittest.TestCase):
+    def test_both_sides_can_win(self):
+        import random
+        from tictactoe.game import choose_square
+
+        outcomes = set()
+        rng = random.Random(42)
+        counts = [0] * 9
+        for _ in range(200):
+            board = "." * 9
+            while not result(board):
+                square = rng.choice([i for i in range(9) if board[i] == "."])
+                counts[square] += 1
+                board = move(board, square, "X")
+                if not result(board):
+                    reply = choose_square(board, "O", "adaptive", counts, 0, rng)
+                    self.assertEqual(board[reply], ".")
+                    board = move(board, reply, "O")
+            outcomes.add(result(board))
+        self.assertEqual(outcomes, {"X", "O", "Draw"})
+
+    def test_pattern_and_level(self):
+        from unittest.mock import Mock
+        from tictactoe.game import choose_square
+        rng = Mock()
+        rng.random.return_value = .5
+        rng.choices.return_value = [0]
+        counts = [4] + [0] * 8
+        board = "....X...."
+        choose_square(board, "O", "adaptive", counts, 0, rng)
+        self.assertEqual(rng.choices.call_args.kwargs["weights"], [5] + [1] * 7)
+        choose_square(board, "O", "adaptive", counts, 1, rng)
+        rng.choices.assert_called_once()
+
+    def test_hint_and_final_move(self):
+        from browser import computer_turn
+        self.assertIn("square 3", computer_turn("XX.OO....", advice=True)["hint"])
+        final = computer_turn("XXXOO....")
+        self.assertEqual(final["line"], (0, 1, 2))
+        self.assertEqual(final["board"], "XXXOO....")
+
+    def test_example(self):
+        self.assertEqual(respond("Example", "career")[0], "career")
+        self.assertNotEqual(respond("Example", "python")[1], respond("Example", "study")[1])

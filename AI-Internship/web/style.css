@@ -44,3 +44,45 @@ input::placeholder{color:#bfbcd4}
 #status{font-weight:600;margin:12px 0;color:var(--a)}
 #error{color:#ffd4ce}
 @media(max-width:570px){section{padding:15px}.split{gap:12px;grid-template-columns:1fr}canvas{width:140px}#bars div{margin:1px}button,input{padding:10px}header{padding:16px 0}#tag{font-size:10px}.stats div{font-size:12px}.stats b{font-size:19px}}
+nav,.actions{display:flex;gap:8px;justify-content:center}
+nav a{color:white;text-decoration:none;padding:7px 17px;border-radius:20px}
+nav a:hover,nav a[aria-current]{background:#ffffff20;color:var(--a)}
+.chathead{margin-bottom:14px}
+#clear,#reset{padding:6px 12px;font-size:14px}
+details{border-top:1px solid #ffffff30;margin-top:20px;padding-top:15px}
+summary{cursor:pointer;color:var(--a)}
+.graphs,.arena{display:grid;grid-template-columns:1fr 1fr;gap:25px}
+.graphs{margin:18px 0;font-size:14px}
+.graphs svg{display:block;color:var(--a);margin-top:12px;background:#09082455;border-radius:10px}
+.wrong{color:#ffbe99;font-weight:bold}
+.game section{max-width:780px;width:100%}
+.game main{padding-top:2vh}
+.game h1{font-size:42px}
+.game #intro{margin-bottom:16px}
+.game .stats{padding:8px;margin-bottom:12px}
+.controls{text-align:left;padding:16px 22px;background:#0e0b284d;border:1px solid #ffffff24;border-radius:20px}
+.controls .row{margin-bottom:8px}
+.controls button{padding:8px 17px}
+.controls p{font-size:14px;margin-bottom:16px}
+select{display:block;width:100%;border-radius:12px;background:#282449;padding:10px;color:white;border:1px solid #ffffff50;font:inherit;margin:6px 0}
+#heat{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;text-align:center;margin-bottom:8px}
+#heat div{padding:3px;border-radius:6px;font-size:14px}
+.controls small{color:#d5cee8;display:block;line-height:1.4}
+#reset{margin-top:14px}
+#board button.empty{font-size:15px;color:#bdb4d7;text-shadow:none}
+#board button.winner{background:#11816d66;border-color:#72ffcf}
+#board button:hover:enabled{background:#ffffff22}
+#advice{font-size:14px;margin-top:10px;color:var(--b)}
+@media(max-width:700px){
+  #tag{display:none}
+  nav a{padding:6px 10px}
+  .arena,.graphs{grid-template-columns:1fr;gap:15px}
+  .game section{max-width:440px}
+  .game #board{max-width:265px}
+  .game main{padding-top:12px}
+  .game h1{font-size:34px}
+  .game #intro{font-size:14px}
+  .digits .row button{font-size:13px;padding:9px}
+  .chips{gap:5px}
+  .chips button{padding:6px 9px}
+}
