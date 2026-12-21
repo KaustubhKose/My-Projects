@@ -7,7 +7,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
-from chatbot.bot import respond
+from chatbot.bot import reply
 from digits.train import train, load_data, forward, metrics
 from tictactoe.game import choose_square, hint, move, result, LINES
 
@@ -87,8 +87,8 @@ class Handler(BaseHTTPRequestHandler):
                 text, topic = value.get("text"), value.get("topic", "")
                 if not isinstance(text, str) or not isinstance(topic, str):
                     raise ValueError
-                intent, answer = respond(text, topic)
-                data = dict(intent=intent, answer=answer)
+                intent, answer, context = reply(text, topic)
+                data = dict(intent=intent, answer=answer, context=context)
             elif self.path == "/turn":
                 data = computer_turn(value.get("board"), value.get("mode", "adaptive"),
                                      value.get("counts"), value.get("level", 0),

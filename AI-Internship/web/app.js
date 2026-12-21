@@ -5,7 +5,7 @@ document.querySelector('a[href="' + location.pathname + '"]').setAttribute("aria
 document.body.className = page;
 
 function heading(title, subtitle, tag) {
-  document.title = title + " | Prism AI";
+  document.title = title;
   $("h1").textContent = title;
   $("#intro").textContent = subtitle;
   $("#tag").textContent = tag;

@@ -1,51 +1,68 @@
 function chatbot() {
-  heading("Study Buddy", "Ask a question or pick a topic to get started.", "02 / Rule-based chat");
-  panel.innerHTML = `<div class="row chathead"><span class="label" id="topic">Four topics</span><button id="clear">New chat</button></div><div id="log" role="log"></div><div class="chips"></div>
-    <form><input aria-label="Message" placeholder="Type a message..." maxlength="500" autocomplete="off">
+  heading("Study Buddy", "Explore a topic, see an example or test yourself.", "02 / Rule-based chat");
+  panel.innerHTML = `<div class="row chathead"><span class="label" id="topic"></span>
+    <button id="clear">New chat</button></div><div id="log" role="log"></div>
+    <div class="chips"></div><form>
+    <input aria-label="Message" placeholder="Ask a question..." maxlength="500" autocomplete="off">
     <button class="primary">Send &uarr;</button></form>`;
   const input = $("input");
+  let topic = "";
+
   function bubble(text, mine=false) {
-    const item = document.createElement("div");
+    const code = !mine && text.includes("\n");
+    const item = document.createElement(code ? "pre" : "div");
     item.className = mine ? "bubble me" : "bubble";
     item.textContent = text;
     $("#log").append(item);
     $("#log").scrollTop = $("#log").scrollHeight;
   }
-  let topic = "";
-  function welcome() {
-    bubble("Hi! I'm Study Buddy. I can share tips on Python, studying, careers and hobbies. Ask for an example after choosing a topic.");
+
+  function suggestions(quiz=false) {
+    $("#topic").textContent = topic ? "Current topic / " + topic : "Choose a topic";
+    const prompts = topic ? ["Example", "Quiz me", ...(quiz ? ["Show answer"] : []), "Change topic"]
+                          : ["Python loops", "Study tips", "Interview tips", "Hobbies"];
+    $(".chips").replaceChildren();
+    for (const prompt of prompts) {
+      const button = document.createElement("button");
+      button.textContent = prompt;
+      button.onclick = () => {
+        if (input.disabled) return;
+        if (prompt === "Change topic") {
+          topic = "";
+          suggestions();
+          input.focus();
+        } else send(prompt);
+      };
+      $(".chips").append(button);
+    }
   }
-  welcome();
-  $("#clear").onclick = () => {
+
+  function reset() {
     topic = "";
-    $("#topic").textContent = "Four topics";
     $("#log").replaceChildren();
     input.value = "";
-    welcome();
-  };
+    bubble("Hi! What would you like to learn about today? I can help with Python, studying, careers and hobbies.");
+    suggestions();
+  }
+
   async function send(text) {
     if (!text || input.disabled) return;
     input.disabled = $("#clear").disabled = true;
     input.value = "";
     bubble(text, true);
     try {
-      const reply = await api("/chat", {text, topic});
-      if (["python","study","career","hobbies"].includes(reply.intent)) topic = reply.intent;
-      if (reply.intent === "exit") topic = "";
-      $("#topic").textContent = "Matched intent / " + reply.intent;
-      bubble(reply.answer);
+      const result = await api("/chat", {text, topic});
+      topic = result.context;
+      bubble(result.answer);
+      suggestions(/\b(quiz|test me|practice|exercise|challenge)\b/i.test(text));
     } finally {
       input.disabled = $("#clear").disabled = false;
       input.focus();
     }
   }
-  for (const topic of ["Python", "Study tips", "Career", "Hobbies", "Example"]) {
-    const button = document.createElement("button");
-    button.textContent = topic;
-    button.onclick = () => send(topic);
-    $(".chips").append(button);
-  }
+  $("#clear").onclick = reset;
   $("form").onsubmit = e => { e.preventDefault(); send(input.value.trim()); };
+  reset();
 }
 
 chatbot();

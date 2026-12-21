@@ -103,3 +103,26 @@ class AdaptiveTests(unittest.TestCase):
     def test_example(self):
         self.assertEqual(respond("Example", "career")[0], "career")
         self.assertNotEqual(respond("Example", "python")[1], respond("Example", "study")[1])
+
+
+class ConversationTests(unittest.TestCase):
+    def test_lesson_sequence(self):
+        from chatbot.bot import reply
+        _, _, topic = reply("How do Python functions work?")
+        self.assertEqual(topic, "functions")
+        self.assertIn("def double", reply("Example please", topic)[1])
+        self.assertIn("double(7)", reply("Quiz me", topic)[1])
+        self.assertIn("14", reply("Show answer", topic)[1])
+        self.assertEqual(reply("thanks", topic)[2], topic)
+        self.assertEqual(reply("interview tips", topic)[2], "interview")
+        self.assertEqual(reply("bye", topic)[2], "")
+
+    def test_lessons(self):
+        from chatbot.bot import BY_KEY, reply
+        for key in BY_KEY:
+            with self.subTest(key=key):
+                self.assertEqual(reply(key)[2], key)
+                answers = {reply(prompt, key)[1] for prompt in ("Example", "Quiz me", "Show answer")}
+                self.assertEqual(len(answers), 3)
+        self.assertEqual(reply("Example")[0], "help")
+        self.assertEqual(reply("weather", "study")[0], "unknown")

@@ -1,9 +1,16 @@
 # Study Buddy
 
-Run `python bot.py` from this folder. For the browser version, follow the [shared setup](../README.md#quick-start) and open [/chatbot](http://127.0.0.1:8765/chatbot).
+Run `python bot.py` from this folder. For the browser version, follow the [shared setup](../README.md#quick-start) and open [Chat](http://127.0.0.1:8765/chatbot).
 
-![Study Buddy running in Chrome](screenshot.png)
+![A Python function example in Study Buddy](screenshot.png)
 
-Try "Hi, any Python tips?", "How can I focus?", "Interview tips?" or "Suggest a hobby". Type bye to exit.
+| Topic | Try asking about |
+| --- | --- |
+| Python | Functions, loops, lists and variables |
+| Studying | Revision, exam preparation and focus |
+| Careers | Interviews, resumes and internships |
+| Hobbies | Reading, music and creative activities |
 
-The chatbot checks case-insensitive regular expressions in order. Word boundaries keep "hi" from matching inside "this". The first matching rule supplies a fixed answer. Unsupported messages trigger a fallback. Ask for "Example" to use the last recognized topic. New chat clears that context. Add new topics to RULES above the greetings.
+Ask "How do Python functions work?" and then choose **Example**, **Quiz me** and **Show answer**. Compare your own answer with the explanation. The bot uses fixed rules and does not grade free-form answers.
+
+The first matching keyword pattern selects a lesson. Follow-ups use the current lesson until you switch subjects. **Change topic** keeps the transcript, while **New chat** clears it. The terminal version supports the same prompts. Type **bye** to exit.

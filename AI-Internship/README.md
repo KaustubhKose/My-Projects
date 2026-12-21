@@ -5,7 +5,7 @@ The Week 1 brief asks for one task. All three are included here. Each folder con
 | Project | What to try |
 | --- | --- |
 | [01 · Digit explorer](digits/) | Inspect the NumPy network's confidence, loss and accuracy. Compare a correct prediction with a mistake. |
-| [02 · Study Buddy](chatbot/) | Choose one of four topics, ask for an example, then try an unrelated question to see the fallback. |
+| [02 · Study Buddy](chatbot/) | Choose one of four topics, ask for an example, then try a quiz and reveal the answer. |
 | [03 · Tic-tac-toe](tictactoe/) | Try Adaptive for a winnable match or Expert for optimal Minimax. Check the scoreboard after a round. |
 
 ## Quick start
@@ -38,7 +38,7 @@ The chatbot and game only need Python. The digit classifier uses NumPy and Matpl
 
 ### [Study Buddy](chatbot/)
 
-![A conversation about studying and interviews](chatbot/screenshot.png)
+![A Python function and its output](chatbot/screenshot.png)
 
 ### [Tic-tac-toe](tictactoe/)
 
