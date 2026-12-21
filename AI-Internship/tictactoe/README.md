@@ -19,3 +19,9 @@ On other Adaptive turns the computer favors open squares you took often, with we
 Use Get hint or press H at the CLI square prompt for Minimax advice. Squares are numbered left to right, starting at 1 in the top left.
 
 Minimax explores legal moves until a win or draw. X chooses the highest score and O the lowest. A draw scores zero. Weighting wins by remaining spaces favors quicker victories. Caching reuses the answer whenever different moves reach the same position.
+
+## Winning an Adaptive round
+
+The board highlights the winning line and records the player victory.
+
+![The board highlights the winning line and records the player victory.](player-win.png)

@@ -36,10 +36,22 @@ The chatbot and game only need Python. The digit classifier uses NumPy and Matpl
 
 ![Training curves and prediction confidence](digits/screenshot.png)
 
+**Inspecting an error**
+
+![The network predicts 1 for a handwritten 2.](digits/misclassification.png)
+
 ### [Study Buddy](chatbot/)
 
 ![A Python function and its output](chatbot/screenshot.png)
 
+**Checking a quiz answer**
+
+![Study Buddy explains why index 1 selects the second item in a Python list.](chatbot/quiz.png)
+
 ### [Tic-tac-toe](tictactoe/)
 
 ![Adaptive play with move counts and a hint](tictactoe/screenshot.png)
+
+**Winning an Adaptive round**
+
+![The board highlights the winning line and records the player victory.](tictactoe/player-win.png)

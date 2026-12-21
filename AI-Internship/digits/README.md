@@ -18,3 +18,9 @@ The lower test accuracy shows a gap of 3.51 percentage points on unseen examples
 ![Training curves and sample predictions](results.png)
 
 Data credit and license information are available from [E. Alpaydin and C. Kaynak, Optical Recognition of Handwritten Digits, UCI Machine Learning Repository (1998)](https://archive.ics.uci.edu/dataset/80/optical+recognition+of+handwritten+digits). The original training and test files are included unchanged with their metadata. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+## Inspecting an error
+
+The network predicts 1 for a handwritten 2.
+
+![The network predicts 1 for a handwritten 2.](misclassification.png)
