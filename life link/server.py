@@ -9,6 +9,8 @@ from pathlib import Path
 import secrets
 import sqlite3
 import time
+import tracking
+from fixtures import populate
 
 from fastapi import FastAPI, Header, WebSocket, WebSocketDisconnect, HTTPException
 from fastapi.staticfiles import StaticFiles
@@ -38,6 +40,11 @@ def initialize():
             db.execute("INSERT INTO simulation VALUES (1,?)", (json.dumps(initial()),))
             for role, name in zip(ROLES, DEMO_NAMES):
                 create_user(db,role,name,role+"123",role)
+        else:
+            s=read(db)
+            if s.get("sampleVersion",0)<2:
+                populate(s)
+                save(db,s)
 
 
 def read(db):
@@ -59,6 +66,8 @@ async def clock():
         with closing(sqlite3.connect(DB)) as db, db:
             db.execute("BEGIN IMMEDIATE")
             state = read(db)
+            if state["case"] and state["case"]["id"] in tracking.streams:
+                continue
             if tick(state):
                 save(db,state)
                 notify()
@@ -72,7 +81,7 @@ async def lifespan(app):
     task.cancel()
 
 
-app = FastAPI(title="LifeLink simulation", lifespan=lifespan)
+app = FastAPI(title="LifeLink", lifespan=lifespan)
 
 
 def session(token):
@@ -111,6 +120,8 @@ def login(data:dict):
 @app.post("/api/logout")
 async def logout(authorization:str=Header("")):
     sessions.pop(authorization,None)
+    tracking.revoke(key=authorization)
+    notify()
     return {"ok":True}
 
 
@@ -135,6 +146,7 @@ async def snapshot(authorization:str=Header("")):
     if role in ("ambulance","admin"):
         s['appointments']=[]
         s['records']=[]
+    tracking.overlay(s,sessions)
     c=s['case']
     point=c["pickup"] if c else LOCATIONS[profile["area"] if profile else "Dharampeth"]
     s["hospitals"]=rank(s,point,c["specialty"] if c else "Emergency Medicine")
@@ -144,7 +156,8 @@ async def snapshot(authorization:str=Header("")):
         s['users']=[i for i in users if i["role"]=="patient"]
     else:
         s['users']=[]
-    return dict(**s, user=user,role=role,name=auth['name'],profile=profile,areas=LOCATIONS,steps=STEPS)
+    return dict(**s, user=user,role=role,name=auth['name'],profile=profile,areas=LOCATIONS,
+                steps=STEPS,serverTime=time.time())
 
 
 @app.post("/api/action/{action}")
@@ -168,12 +181,25 @@ async def update(action:str,data:dict,authorization:str=Header("")):
         else:
             if action=="dispatch":
                 require(auth.get("verified",0)>time.time(),"Verify the demo code first.",403)
+            old=s["case"]
             change(s,user,role,auth['name'],action,data)
+            if old and not s["case"]:
+                tracking.revoke(finished=old["id"])
             save(db,s)
             if action=="dispatch":
                 auth.pop('verified',None)
     notify()
     return {"ok":True}
+
+
+def current():
+    with closing(sqlite3.connect(DB)) as db:
+        return read(db)
+
+
+@app.websocket("/api/track")
+async def location(ws:WebSocket):
+    await tracking.serve(ws,session,current,notify)
 
 
 @app.websocket("/api/ws")
@@ -187,7 +213,7 @@ async def stream(ws:WebSocket):
             await ws.send_text("refresh")
             listener.clear()
             try:
-                await asyncio.wait_for(listener.wait(),20)
+                await asyncio.wait_for(listener.wait(),10)
             except asyncio.TimeoutError:
                 pass
     except (TimeoutError,WebSocketDisconnect):

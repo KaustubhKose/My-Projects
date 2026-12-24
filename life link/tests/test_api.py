@@ -1,5 +1,6 @@
 import os
 import tempfile
+import time
 import unittest
 from datetime import datetime, timedelta
 from unittest.mock import patch
@@ -8,12 +9,31 @@ from fastapi.testclient import TestClient
 
 import engine
 import server
+import tracking
+from fastapi import HTTPException, WebSocketDisconnect
 
 SCENARIO = dict(symptoms='Chest pain', age=25, bp=120, oxygen=84, pulse=122,
                 temperature=99, area='Dharampeth')
 
 
 class Rules(unittest.TestCase):
+    def test_training_data_migration(self):
+        s=engine.initial()
+        engine.populate(s)
+        self.assertEqual(len(s["history"]),10)
+        for h in s["hospitals"]:
+            self.assertTrue(any(i["hospital"]==h["id"] for i in s["appointments"]))
+            self.assertTrue(any(i["hospital"]==h["id"] for i in s["records"]))
+
+    def test_discard_invalid_device_samples(self):
+        valid=dict(timestamp=time.time(),lat=21.1,lng=79.2,accuracy=8)
+        fix=tracking.sample(valid,None)
+        with self.assertRaises(HTTPException):
+            tracking.sample(valid,fix)
+        for changes in [dict(lat=-91),dict(lng=181),dict(timestamp=time.time()-80),dict(accuracy=-5)]:
+            with self.assertRaises(HTTPException):
+                tracking.sample(dict(valid,**changes),None)
+
     def test_severity(self):
         self.assertEqual(engine.triage(SCENARIO)['level'], 'Critical')
         stable = dict(SCENARIO, symptoms='observation', pulse=80, oxygen=98)
@@ -48,9 +68,17 @@ class Rules(unittest.TestCase):
         engine.change(s,'ambulance','ambulance','Demo','retry',dict(case=c['id']))
         engine.change(s,'ambulance','ambulance','Demo','advance',
                       dict(case=c['id'],vehicle=0,stage='Assigned'))
-        km=engine.distance(c['pos'],c['pickup'])
+        start=c['pos']
+        remaining=c['eta']
         engine.tick(s)
-        self.assertLess(engine.distance(c['pos'],c['pickup']),km)
+        self.assertGreater(engine.distance(start,c['pos']),0)
+        self.assertLess(c['eta'],remaining)
+        for _ in range(500):
+            if c['pos']==c['pickup']:
+                break
+            engine.tick(s)
+        self.assertEqual(c['pos'],c['pickup'])
+        self.assertEqual(c['eta'],0)
 
 
 class API(unittest.TestCase):
@@ -88,6 +116,32 @@ class API(unittest.TestCase):
         self.act('dispatch',SCENARIO,status=403)
         self.dispatch()
         self.act('dispatch',SCENARIO,status=403)
+
+    def test_device_access_and_privacy(self):
+        c=self.dispatch()
+        driver=self.login('ambulance')
+        other=self.login('patient-two', True)
+        hello=dict(key=driver['Authorization'],case=c['id'],vehicle=c['vehicle'])
+        with self.client.websocket_connect('/api/track') as ws:
+            ws.send_json(hello)
+            with self.assertRaises(WebSocketDisconnect):
+                ws.receive_json()
+        self.act('advance',dict(case=c['id'],vehicle=c['vehicle'],stage='Assigned'),driver)
+        for denied in [dict(hello,key=self.patient['Authorization']),dict(hello,vehicle=991)]:
+            with self.client.websocket_connect('/api/track') as ws:
+                ws.send_json(denied)
+                with self.assertRaises(WebSocketDisconnect):
+                    ws.receive_json()
+        with self.client.websocket_connect('/api/track') as ws:
+            ws.send_json(hello)
+            self.assertTrue(ws.receive_json()['ready'])
+            ws.send_json(dict(timestamp=time.time(),lat=21.14123,lng=79.09123,accuracy=15))
+            self.assertTrue(ws.receive_json()['received'])
+            self.assertEqual(self.state()['case']['gps']['pos'],[21.14123,79.09123])
+            self.assertIsNone(self.state(other)['case'])
+            self.assertNotIn('gps',server.current()['case'])
+            self.client.post('/api/logout',headers=driver)
+            self.assertNotIn('gps',self.state()['case'])
 
     def test_roles_and_private_data(self):
         c=self.dispatch()

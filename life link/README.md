@@ -1,14 +1,20 @@
 # LifeLink
 
-LifeLink is a local teaching simulation based on Group 15’s *Life-Link — Intelligent Emergency Care & Hospital OS*, especially chapters 3, 5, 6 and the user manual. It uses fictional hospitals, simulated locations and sample patient records in Nagpur.
+LifeLink combines a public Nagpur hospital directory with a local emergency training system based on Group 15’s *Life-Link — Intelligent Emergency Care & Hospital OS*. The four portals share one case, with opt-in location updates, ER preparation, scheduling, medical records and an operations dashboard.
 
-**For classroom demonstrations only.** Use fictional inputs. The app cannot contact responders, provide medical advice or assess real emergencies. It makes no calls to SMS, maps, OAuth or AI services.
+**The Call 108 link opens a real phone number.** It is for actual emergencies in [Maharashtra](https://nhm.maharashtra.gov.in/). Do not call it during testing. The separate SOS workflow is a training exercise and cannot dispatch real assistance. Keep personal medical data out of this app.
+
+## Public directory
+
+**Find hospitals** searches six facilities listed by [District Nagpur](https://nagpur.gov.in/public-utility-category/hospitals/). Select a marker or name to focus on a facility. **Use my location** sorts by straight-line distance in your browser. A phone link opens the dialer. Directions open Google Maps with the facility coordinates. No hospital reports live capacity through this directory.
+
+See [data sources and map licensing](SOURCES.md). The app serves its own map of central Nagpur. Map coverage is limited and the training routes are unsuitable for navigation.
 
 ## Open the project
 
 On the prepared Windows computer, double-click **Start Life Link.cmd**. The launcher opens [LifeLink](http://127.0.0.1:8787/) and reuses a running instance. When starting a fresh instance, leave the terminal open. Stop that instance with Ctrl+C.
 
-## Try an emergency
+## Run a training exercise
 
 Use the four portal cards on the home page for one-click demo access. Open the same address in separate fresh tabs before selecting roles, or sign out to switch portals. Each tab uses its own session. The local server shares updates between tabs.
 
@@ -27,12 +33,21 @@ Use the four portal cards on the home page for one-click demo access. Open the s
 
 Use **Sign in** to create a separate patient account. Hospital staff can manage all five demo sites. The driver desk coordinates the whole demo fleet. Try an appointment, update its OPD priority from the hospital desk, or issue a lab report and view it in the patient's history.
 
+## Share and monitor a driver position
+
+After **Accept dispatch**, select **Share device GPS**, review the consent dialog and grant browser permission. Keep the driver cockpit open. The assigned patient's tracker and the hospital, driver and administrator workspaces show the timestamp, accuracy and trace. The browser supplies the device position, which may be approximate. Positions older than 30 seconds are marked stale. Outside central Nagpur the app displays the coordinates without a map marker.
+
+**Stop sharing GPS** clears the shared trace and returns the tracker to the labeled training route. Changing pages, disconnecting the tracking socket, signing out or completing the handoff also ends sharing. The server retains at most 50 recent fixes in memory per active stream. The SQLite case history excludes GPS data.
+
+Only share a location with trusted users. Demonstration roles have publicly documented credentials. The app runs on this computer at the loopback address. It has no production fleet connection, SMS gateway or authorized provider data feed. Do not expose the demo server to the public internet.
+
 ## Implementation and boundaries
 
-- React 19, TypeScript, Vite, Lucide and locally bundled Plus Jakarta Sans. The landing illustration and prompt are documented in [ARTWORK.md](ARTWORK.md).
+- React 19, TypeScript, Vite, Leaflet, Lucide and locally bundled Plus Jakarta Sans. The image prompts are documented in [ARTWORK.md](ARTWORK.md).
 - FastAPI handles role checks and writes. SQLite stores users and one shared simulation snapshot. An immediate write transaction protects slot capacity, tokens and resource reservations. WebSockets signal clients to refresh their role-specific views. Sessions live in one server process and expire after 12 hours or on restart.
 - The simulator runs **one active emergency at a time**. A team's demo account can see shared fictional operational data. Keep it on loopback. The fixed OTP and public demo logins are unsuitable for real identities or records.
-- Chapter 3 scoring uses the listed weights, explicit specialty matching and an urgent simulation floor for respiratory and burn scenarios. The six-component hospital ranking uses fictional coordinates and occupancy. ETA, wait forecasts and three-second location updates are synthetic. The map is a schematic. Nani uses local app guidance in English, Hindi and Marathi with a limited keyword guardrail.
+- Chapter 3 scoring uses the listed weights, explicit specialty matching and an urgent simulation floor for respiratory and burn scenarios. Ranking, wait forecasts, bed counts, simulated ambulance movements, and patient histories are training data. The server advances practice routes every three seconds when a device is not sharing. Nani offers local app guidance in English, Hindi and Marathi.
+- On first startup the database gains sample rosters, OPD tokens, lab reports, stock, history and audit logs. An existing database gets these additions once. New personal accounts do not inherit the demo patient's records.
 - This build uses the thesis's FastAPI and SQLite path. Production integrations, trained clinical models and external emergency services are outside this demo.
 
 ## Setup on another computer
@@ -65,4 +80,4 @@ Install the packages in `requirements-dev.txt` and have Google Chrome available 
 .\.venv\Scripts\python.exe tests\browser.py
 ```
 
-The browser test exercises the four roles, checks live handoff and history, and checks horizontal layout at desktop and mobile sizes.
+The browser test exercises the directory, handoff, live GPS transmission with emulated locations, stop sharing, case history, and layout at desktop and mobile widths. It never calls an emergency number.

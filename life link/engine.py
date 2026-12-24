@@ -2,9 +2,14 @@
 import math
 import secrets
 import time
+import json
+from pathlib import Path
 from datetime import datetime, timedelta
 
 from fastapi import HTTPException
+from fixtures import populate
+
+ROUTES = json.loads(Path(__file__).with_name("routes.json").read_text(encoding="utf-8"))
 
 ROLES = ("patient", "hospital", "ambulance", "admin")
 DEMO_NAMES = ("Aarav Mehta", "Hospital desk", "Driver team", "City administrator")
@@ -134,7 +139,7 @@ def initial():
                   online=True, verified=i<3) for i,n in enumerate(
                   ["Rescue Alpha-1","Rescue Bravo-2","Rescue Delta-3","Rescue Echo-4"])]
     tomorrow = (datetime.now()+timedelta(days=1)).date().isoformat()
-    return dict(hospitals=hospitals, fleet=fleet, case=None, history=[], audit=[], events=[],
+    state = dict(hospitals=hospitals, fleet=fleet, case=None, history=[], audit=[], events=[],
                 profiles={"patient":dict(age=28, blood="O+", area="Dharampeth", height=175,
                                          allergies="None listed", contact="Emergency contact")},
                 appointments=[dict(id=1, patient="patient", name=DEMO_NAMES[0], hospital=0, doctor=0,
@@ -145,6 +150,8 @@ def initial():
                       ("Prescription","Demo prescription • Follow-up consultation"),
                       ("Invoice","₹500 • Consultation paid"),("Insurance","LifeCare • Demo plan"),
                       ("Lab report","Routine screening • Sample report ready")])])
+    populate(state)
+    return state
 
 
 def event(s, message, case=None, patient=None):
@@ -170,8 +177,15 @@ def assign(s, c):
     a = min(options,key=lambda item:distance(item['pos'],c['pickup']))
     c.update(vehicle=a['id'], deadline=time.time()+180, pos=a["pos"][:],
              eta=max(60,round(120*distance(a["pos"],c["pickup"]))+60))
+    set_leg(c,"fleet",c["vehicle"])
     stage(s,c,"Assigned")
     event(s, a["name"]+" notified", c)
+
+
+def set_leg(c, group, index):
+    route=ROUTES[c["area"]][group][index]
+    length=sum(distance(a,b) for a,b in zip(route,route[1:]))
+    c.update(leg=route,segment=0,eta=max(30,round(length*100)))
 
 
 def tick(s):
@@ -184,9 +198,23 @@ def tick(s):
         assign(s,c)
         return True
     if c["stage"] in ("En route","To hospital"):
-        target = c["pickup"] if c["stage"]=="En route" else s["hospitals"][c["hospital"]]["pos"]
-        c["pos"]=[x+.08*(y-x) for x,y in zip(c["pos"],target)]
-        c["eta"]=max(30,c["eta"]-3)
+        if not c.get("leg"):
+            return False
+        # Move roughly 30 metres per tick along a fixture route.
+        budget=.03
+        while c["segment"]+1<len(c["leg"]) and budget>0:
+            target=c["leg"][c["segment"]+1]
+            delta=distance(c["pos"],target)
+            if delta<=budget:
+                c["pos"]=target
+                c["segment"]+=1
+                budget-=delta
+            else:
+                c["pos"]=[x+(y-x)*budget/delta for x,y in zip(c["pos"],target)]
+                budget=0
+        c["eta"]=max(0,c["eta"]-3)
+        if c["segment"]==len(c["leg"])-1:
+            c["eta"]=0
         return True
     return False
 
@@ -244,11 +272,12 @@ def change(s, user, role, name, action, d):
             if idx==5:
                 c.update(pos=c["pickup"],eta=0)
             if idx==7:
-                c["eta"]=max(60,round(120*distance(c["pickup"],s["hospitals"][c["hospital"]]["pos"])))
+                set_leg(c,"hospitals",c["hospital"])
             if idx==8:
                 c.update(pos=s["hospitals"][c["hospital"]]["pos"],eta=0)
             stage(s,c,STAGES[idx+1])
         if c["stage"] in ("Completed","Cancelled"):
+            c.pop("leg",None)
             s["history"].insert(0,c)
             s["case"]=None
     elif action in ("ack","step","override","note"):

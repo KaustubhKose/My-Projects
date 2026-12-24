@@ -1,14 +1,13 @@
 import { useEffect, useState, useRef, lazy, Suspense } from "react";
 import { createRoot } from "react-dom/client";
 import {
-  ArrowRight,
+  PhoneCall,
   ArrowUpRight,
   Siren,
-  Activity,
   MapPin,
   MoveRight,
   MessageCircleHeart,
-  Radio,
+  Navigation,
   Headset,
   CheckCircle2,
   Menu,
@@ -25,6 +24,10 @@ import {
   type Row,
 } from "./shared";
 import "./style.css";
+import "./glass.css";
+const Directory = lazy(() =>
+  import("./map").then((m) => ({ default: m.PublicDirectory })),
+);
 const Workspace = lazy(() => import("./workspace"));
 const Emergency = lazy(() => import("./emergency"));
 const Chat = lazy(() => import("./chat"));
@@ -60,6 +63,7 @@ function Landing({
           <nav className={menu ? "open" : ""} onClick={() => setMenu(false)}>
             <a href="#home">Home</a>
             <a href="#portals">Portals</a>
+            <a href="#hospitals">Hospitals</a>
             <a href="#how">How it works</a>
             <button onClick={chat}>
               Ask Nani <MessageCircleHeart />
@@ -84,65 +88,41 @@ function Landing({
           <div className="container heroInner">
             <div className="copy">
               <div className="eyebrow">
-                <Activity /> Emergency care platform
+                <MapPin /> Nagpur, Maharashtra
               </div>
               <h1>
                 Emergency care,
                 <br />
-                <em>without delay.</em>
+                <em>connected.</em>
               </h1>
               <p>
-                One shared space for patients, ambulances and hospitals, from
-                the first SOS to hospital handoff.
+                Find a hospital in Nagpur or call Maharashtra's emergency
+                ambulance service.
               </p>
               <div className="actions">
-                <button
-                  className="primary big"
-                  onClick={() => enter("patient", true)}
-                >
-                  <Siren /> Emergency SOS
-                </button>
-                <a className="btn big" href="#portals">
-                  Explore portals <ArrowRight />
+                <a className="primary btn big" href="tel:108">
+                  <PhoneCall /> Call 108
+                </a>
+                <a className="btn big" href="#hospitals">
+                  <Navigation /> Find hospitals
                 </a>
               </div>
-              <Demo />
             </div>
             <div className="scene">
-              <div className="ring" />
-              <div className="orbit o1">+</div>
-              <div className="orbit o2">+</div>
               <img
-                src="/care.png"
+                src="/night.png"
                 fetchPriority="high"
-                alt="A miniature ambulance outside a hospital"
+                alt="Ambulance with emergency lights at night"
               />
-              <div className="floating">
-                <span>
-                  <Radio />
-                </span>
-                <div>
-                  <small>Network status</small>
-                  <b>
-                    <i
-                      style={
-                        online
-                          ? undefined
-                          : { background: "#8796aa", boxShadow: "none" }
-                      }
-                    />{" "}
-                    {online ? "Online" : "Offline"}
-                  </b>
-                </div>
-              </div>
             </div>
           </div>
         </div>
         <div id="portals" className="container portals">
           <div className="line">
-            <h2>Choose your portal</h2>
-            <small>
-              <MapPin /> Nagpur, India
+            <h2>Access portals</h2>
+            <small className="status">
+              <i className={online ? "" : "offline"} />
+              {online ? "System online" : "Offline"}
             </small>
           </div>
           <div className="portalList">
@@ -164,12 +144,18 @@ function Landing({
             ))}
           </div>
           <small className="demoNote">
-            Each portal opens a demo account. Use fictional details only.
+            Training workspaces use sample data. SOS drills do not dispatch an
+            ambulance.
           </small>
         </div>
+        <section className="container" id="hospitals">
+          <Suspense fallback={<p>Opening directory...</p>}>
+            <Directory />
+          </Suspense>
+        </section>
         <section className="container how" id="how">
           <div className="eyebrow">
-            <HeartPulse /> Emergency response
+            <HeartPulse /> Training workflow
           </div>
           <h2>How it works</h2>
           <div className="grid">
@@ -199,6 +185,9 @@ function Landing({
               </article>
             ))}
           </div>
+          <button onClick={() => enter("patient", true)}>
+            <Siren /> Emergency SOS
+          </button>
         </section>
       </main>
       <footer className="container line">

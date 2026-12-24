@@ -41,7 +41,9 @@ import {
   data,
   dateTime,
 } from "./shared";
-import { CasePanel, Past, MapView } from "./case";
+import { MapView } from "./map";
+import { Operations, Connection } from "./operations";
+import { CasePanel, Past } from "./case";
 import { Patient, Directory, Appointments } from "./patient";
 const pages: Record<string, Record<string, typeof Hospital>> = {
   patient: {
@@ -147,15 +149,19 @@ function HospitalView({ page }: { page: string }) {
       send(action, data(f)).then((ok) => ok && f.reset());
     };
   }
-  if (page === "Fleet") return <Fleet />;
+  if (page === "Fleet")
+    return (
+      <>
+        <section className="panel">
+          <MapView />
+        </section>
+        <Fleet />
+      </>
+    );
   if (page === "ER overview")
     return (
       <>
-        {s.case ? (
-          <CasePanel />
-        ) : (
-          <Empty>No incoming alerts. Start a patient SOS in another tab.</Empty>
-        )}
+        {s.case ? <CasePanel /> : <Operations />}
         <div className="grid two">
           {s.hospitals.map((i) => (
             <section className="panel" key={i.id}>
@@ -320,7 +326,7 @@ function HospitalView({ page }: { page: string }) {
             .map((r) => (
               <article key={r.id}>
                 <b>
-                  {r.patient} · {r.kind}
+                  {r.name || r.patient} · {r.kind}
                 </b>
                 <p>{r.note}</p>
               </article>
@@ -370,7 +376,15 @@ function Admin({ page }: { page: string }) {
       </section>
     );
   if (page === "Hospital network") return <Directory />;
-  if (page === "Fleet") return <Fleet />;
+  if (page === "Fleet")
+    return (
+      <>
+        <section className="panel">
+          <MapView />
+        </section>
+        <Fleet />
+      </>
+    );
   if (page === "Heatmaps")
     return (
       <section className="panel">
@@ -439,14 +453,7 @@ function Admin({ page }: { page: string }) {
           ["Cases closed", s.history.length],
         ]}
       />
-      {s.case ? (
-        <CasePanel />
-      ) : (
-        <section className="panel">
-          <h3>Network overview</h3>
-          <MapView />
-        </section>
-      )}
+      {s.case ? <CasePanel /> : <Operations />}
       <div className="grid two">
         {s.hospitals.map((h) => (
           <Forecast key={h.id} h={h} />
@@ -531,7 +538,10 @@ export default function Workspace({
           >
             <Menu />
           </button>
-          <Demo />
+          <div className="workspaceStatus">
+            <Connection />
+            <Demo />
+          </div>
           <div className="actions">
             <button
               className="icon"
@@ -595,11 +605,7 @@ export default function Workspace({
             </section>
           ) : (
             <>
-              {s.case ? (
-                <CasePanel />
-              ) : (
-                <Empty>On standby · No active dispatch</Empty>
-              )}
+              {s.case ? <CasePanel /> : <Operations />}
               <Fleet />
             </>
           )}

@@ -65,6 +65,7 @@ export type Facility = {
   forecast: number[];
 };
 export type State = {
+  serverTime: number;
   user: string;
   name: string;
   role: string;
@@ -199,7 +200,7 @@ export function Submit({ children }: { children: ReactNode }) {
 export function Demo() {
   return (
     <span className="demo">
-      <i /> Simulation only · No live dispatch
+      <i /> Training mode / No emergency dispatch
     </span>
   );
 }

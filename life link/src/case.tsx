@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Ambulance, MapPin, Hospital } from "lucide-react";
+import { Ambulance, Hospital } from "lucide-react";
 import { useApp, data, Badge, Submit, Timeline, type Row } from "./shared";
 const moves: Record<string, string> = {
   Assigned: "Accept dispatch",
@@ -9,75 +9,8 @@ const moves: Record<string, string> = {
   "To hospital": "Arrived at hospital",
   Arrived: "Handoff complete",
 };
-export function MapView({ heat = false }: { heat?: boolean }) {
-  const { s } = useApp(),
-    c = heat ? null : s.case;
-  function xy([x, y]: number[]) {
-    return { left: (y - 79.054) * 2070 + "%", top: (21.18 - x) * 1900 + "%" };
-  }
-  return (
-    <div className="map">
-      <svg viewBox="0 0 600 300" preserveAspectRatio="none">
-        <path d="M-10 50Q220 100 310 260T600 0M100 -20L230 330M480 -20L320 340M0 190L600 115M70 300Q300 140 615 240" />
-        {c && c.vehicle != null && (
-          <polyline
-            stroke="#eb384f"
-            fill="none"
-            strokeWidth={3}
-            strokeDasharray="7 5"
-            points={[
-              s.fleet.find((a) => a.id === c.vehicle)!.pos,
-              c.pickup,
-              s.hospitals.find((h) => h.id === c.hospital)!.pos,
-            ]
-              .map((p) =>
-                [parseFloat(xy(p).left) * 6, parseFloat(xy(p).top) * 3].join(
-                  ",",
-                ),
-              )
-              .join(" ")}
-          />
-        )}
-      </svg>
-      {s.hospitals.map((h) => (
-        <span
-          className={"marker " + (c?.hospital === h.id ? "dest" : "")}
-          key={h.id}
-          title={h.name}
-          style={xy(h.pos)}
-        >
-          {heat ? (
-            <b
-              style={{
-                background: "hsl(" + (125 - h.load * 1.3) + " 73% 40%)",
-              }}
-            >
-              {h.load}%
-            </b>
-          ) : (
-            <Hospital />
-          )}
-          <small>{h.area}</small>
-        </span>
-      ))}
-      {c && (
-        <>
-          <span className="marker pin" style={xy(c.pickup)}>
-            <MapPin />
-          </span>
-          {c.vehicle != null && (
-            <span className="marker car" style={xy(c.pos)}>
-              <Ambulance />
-            </span>
-          )}
-        </>
-      )}
-      <small className="mapLabel">
-        Nagpur · {heat ? "Bed occupancy" : "Simulated GPS"}
-      </small>
-    </div>
-  );
-}
+import { MapView } from "./map";
+import { DriverLocation } from "./operations";
 export function CasePanel() {
   const { s, act } = useApp(),
     c = s.case!,
@@ -104,15 +37,20 @@ export function CasePanel() {
         <div className="split">
           <div>
             <MapView />
+            {driver && <DriverLocation />}
             <div className="row">
               <Ambulance />
               <div>
                 <b>{a ? a.name + " · " + a.kind : "Waiting for a driver"}</b>
                 <small>
-                  {c.eta ? Math.ceil(c.eta / 60) + " min estimated · " : ""}
+                  {!c.gps && c.eta
+                    ? Math.ceil(c.eta / 60) + " min estimated · "
+                    : ""}
                   {c.stage === "Assigned"
                     ? "Awaiting acceptance"
-                    : "Simulated route"}
+                    : c.gps
+                      ? "Location from driver device"
+                      : "Simulated route"}
                 </small>
               </div>
             </div>

@@ -20,10 +20,13 @@ import {
   data,
   type Row,
 } from "./shared";
+import { PublicDirectory } from "./map";
+import { Readings } from "./operations";
 import { CasePanel, Past } from "./case";
 export function Directory({ book }: { book?: (id: number) => void }) {
   const { s, act } = useApp();
   const [query, search] = useState("");
+  const [directory, view] = useState(!!book);
   const filtered = s.hospitals.filter((h) =>
     (h.name + h.area + h.doctors.map((d) => d.specialty).join())
       .toLowerCase()
@@ -31,57 +34,72 @@ export function Directory({ book }: { book?: (id: number) => void }) {
   );
   return (
     <>
-      <input
-        aria-label="Search hospitals"
-        placeholder="Search hospitals, areas or specialties"
-        value={query}
-        onChange={(e) => search(e.target.value)}
-      />
-      {!filtered.length && <Empty>No matching hospital</Empty>}
-      <div className="grid two">
-        {filtered.map((h) => (
-          <section className="panel" key={h.id}>
-            <div className="line">
-              <span className="tile">
-                <Hospital />
-              </span>
-              <Badge>{h.score + " / 99 match"}</Badge>
-            </div>
-            <h3>{h.name}</h3>
-            <p>
-              {h.area} · {h.km} km · {h.minutes} min wait
-            </p>
-            <div className="chips">
-              <span>{h.er} ER free</span>
-              <span>{h.icu} ICU free</span>
-              <span>{h.accepting ? "Receiving" : "ER paused"}</span>
-            </div>
-            <p>
-              {h.doctors
-                .filter((d) => d.on)
-                .map((d) => d.specialty)
-                .join(" · ")}
-            </p>
-            <details>
-              <summary>Smart score breakdown</summary>
-              {Object.entries(h.parts).map(([k, v]) => (
-                <div className="line" key={k}>
-                  {k}
-                  <b>{v}</b>
-                </div>
-              ))}
-              <small>Adjusted to a range of 45–99</small>
-            </details>
-            {book ? (
-              <Next onClick={() => book(h.id)}>Book appointment</Next>
-            ) : (
-              <button onClick={() => act("accepting", { hospital: h.id })}>
-                {h.accepting ? "Pause ER intake" : "Resume ER intake"}
-              </button>
-            )}
-          </section>
-        ))}
+      <div className="tabs">
+        <button aria-pressed={directory} onClick={() => view(true)}>
+          Public directory
+        </button>
+        <button aria-pressed={!directory} onClick={() => view(false)}>
+          Training sites
+        </button>
       </div>
+      {directory ? (
+        <PublicDirectory />
+      ) : (
+        <>
+          <small>Fictional sites for local bookings and ER simulations</small>
+          <input
+            aria-label="Search hospitals"
+            placeholder="Search hospitals, areas or specialties"
+            value={query}
+            onChange={(e) => search(e.target.value)}
+          />
+          {!filtered.length && <Empty>No matching hospital</Empty>}
+          <div className="grid two">
+            {filtered.map((h) => (
+              <section className="panel" key={h.id}>
+                <div className="line">
+                  <span className="tile">
+                    <Hospital />
+                  </span>
+                  <Badge>{h.score + " / 99 match"}</Badge>
+                </div>
+                <h3>{h.name}</h3>
+                <p>
+                  {h.area} · {h.km} km · {h.minutes} min wait
+                </p>
+                <div className="chips">
+                  <span>{h.er} ER free</span>
+                  <span>{h.icu} ICU free</span>
+                  <span>{h.accepting ? "Receiving" : "ER paused"}</span>
+                </div>
+                <p>
+                  {h.doctors
+                    .filter((d) => d.on)
+                    .map((d) => d.specialty)
+                    .join(" · ")}
+                </p>
+                <details>
+                  <summary>Smart score breakdown</summary>
+                  {Object.entries(h.parts).map(([k, v]) => (
+                    <div className="line" key={k}>
+                      {k}
+                      <b>{v}</b>
+                    </div>
+                  ))}
+                  <small>Adjusted to a range of 45–99</small>
+                </details>
+                {book ? (
+                  <Next onClick={() => book(h.id)}>Book appointment</Next>
+                ) : (
+                  <button onClick={() => act("accepting", { hospital: h.id })}>
+                    {h.accepting ? "Pause ER intake" : "Resume ER intake"}
+                  </button>
+                )}
+              </section>
+            ))}
+          </div>
+        </>
+      )}{" "}
     </>
   );
 }
@@ -394,14 +412,14 @@ export function Patient({ page }: { page: string }) {
           <p>
             {s.case
               ? s.case.id + " · " + s.case.stage
-              : "Practice a request and follow the response."}
+              : "Training workflow only. For a real emergency in Maharashtra, call 108."}
           </p>
           <button className="primary" onClick={() => sos()}>
             <Siren />
             {s.case ? "Track emergency" : "Emergency SOS"}
           </button>
         </div>
-        <img src="/care.png" alt="" />
+        <img src="/night.png" alt="" />
       </section>
       {!s.case && (
         <div className="actions wrap">
@@ -423,7 +441,8 @@ export function Patient({ page }: { page: string }) {
           <p>
             {h.km} km · {h.minutes} min wait · {h.er} ER beds
           </p>
-          <Next onClick={() => go("Nearby hospitals")}>Nearby hospitals</Next>
+          <small>Training site</small>
+          <Next onClick={() => go("Nearby hospitals")}>Public directory</Next>
         </section>
         <section className="panel">
           <CalendarDays />
@@ -450,6 +469,7 @@ export function Patient({ page }: { page: string }) {
           ]}
         />
       )}
+      <Readings />
       <button onClick={chat}>
         <MessageCircleHeart /> Ask Nani
       </button>
