@@ -4,6 +4,18 @@ LifeLink combines a public Nagpur hospital directory with a local emergency trai
 
 **The Call 108 link opens a real phone number.** It is for actual emergencies in [Maharashtra](https://nhm.maharashtra.gov.in/). Do not call it during testing. The separate SOS workflow is a training exercise and cannot dispatch real assistance. Keep personal medical data out of this app.
 
+## LifeLink in action
+
+These six screenshots come from a Chrome walkthrough using a temporary database and simulated GPS positions. Select an image to view it at full size.
+
+| Home and portal access | Nagpur hospital directory |
+| --- | --- |
+| [![LifeLink home page with the four portal choices](screenshots/01-home.png)](screenshots/01-home.png) | [![Map and contact details for public hospitals in Nagpur](screenshots/02-directory.png)](screenshots/02-directory.png) |
+| **Super Admin · Network activity** | **Hospital · Bed availability** |
+| [![Operations dashboard with ambulance coverage and recent handoffs](screenshots/03-operations.png)](screenshots/03-operations.png) | [![ER and ICU bed availability after the hospital reserves a bed](screenshots/04-beds.png)](screenshots/04-beds.png) |
+| **Ambulance · Dispatch request** | **Patient · Trip tracking** |
+| [![Driver reviewing the assigned pickup and hospital preparation checklist](screenshots/05-dispatch.png)](screenshots/05-dispatch.png) | [![Patient tracking the driver position during a training trip](screenshots/06-tracking.png)](screenshots/06-tracking.png) |
+
 ## Public directory
 
 **Find hospitals** searches six facilities listed by [District Nagpur](https://nagpur.gov.in/public-utility-category/hospitals/). Select a marker or name to focus on a facility. **Use my location** sorts by straight-line distance in your browser. A phone link opens the dialer. Directions open Google Maps with the facility coordinates. No hospital reports live capacity through this directory.
@@ -81,3 +93,5 @@ Install the packages in `requirements-dev.txt` and have Google Chrome available 
 ```
 
 The browser test exercises the directory, handoff, live GPS transmission with emulated locations, stop sharing, case history, and layout at desktop and mobile widths. It never calls an emergency number.
+
+To refresh the gallery after a production build, run `.\.venv\Scripts\python.exe tests\browser.py --screenshots`. This replaces the six PNGs in `screenshots/`.

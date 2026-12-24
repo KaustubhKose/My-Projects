@@ -110,9 +110,9 @@ function Landing({
             </div>
             <div className="scene">
               <img
-                src="/night.png"
+                src="/ambulance.png"
                 fetchPriority="high"
-                alt="Ambulance with emergency lights at night"
+                alt="Red and white ambulance outside a hospital at dusk"
               />
             </div>
           </div>

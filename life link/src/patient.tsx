@@ -419,7 +419,7 @@ export function Patient({ page }: { page: string }) {
             {s.case ? "Track emergency" : "Emergency SOS"}
           </button>
         </div>
-        <img src="/night.png" alt="" />
+        <img src="/ambulance.png" alt="" />
       </section>
       {!s.case && (
         <div className="actions wrap">
