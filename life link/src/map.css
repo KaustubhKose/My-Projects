@@ -167,19 +167,19 @@
 .legend svg {
   width: 16px;
   height: 16px;
-  color: #79a7ff;
+  color: #245bc0;
 }
 .legend span:nth-child(2) svg {
-  color: #ff6271;
+  color: #bd2440;
 }
 .legend span:nth-child(3) svg {
-  color: #ffd57d;
+  color: #905000;
 }
 .green {
-  color: #53e8b5;
+  color: #00745d;
 }
 .warn {
-  color: #ffc75b;
+  color: #905000;
 }
 .shareGPS small {
   margin-top: 10px;
@@ -217,7 +217,7 @@
 .siteList article {
   padding: 17px 18px;
   border: 1px solid var(--line);
-  background: #ffffff06;
+  background: #ffffff;
   border-radius: 15px;
   margin-bottom: 10px;
 }
@@ -239,7 +239,7 @@
   display: grid;
   place-items: center;
   background: #4383ff28;
-  color: #95bdff;
+  color: #204c99;
   min-width: 25px;
   height: 25px;
   border-radius: 7px;
@@ -259,7 +259,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: #a4c9ff;
+  color: #204c99;
 }
 .siteList a:hover {
   text-decoration: underline;

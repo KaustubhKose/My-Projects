@@ -76,6 +76,7 @@ function Landing({
             <button
               className="icon hamburger"
               aria-label="Navigation"
+              aria-expanded={menu}
               onClick={() => setMenu(!menu)}
             >
               <Menu />
@@ -103,7 +104,7 @@ function Landing({
                 <a className="primary btn big" href="tel:108">
                   <PhoneCall /> Call 108
                 </a>
-                <a className="btn big" href="#hospitals">
+                <a className="btn big directoryLink" href="#hospitals">
                   <Navigation /> Find hospitals
                 </a>
               </div>
@@ -119,7 +120,7 @@ function Landing({
         </div>
         <div id="portals" className="container portals">
           <div className="line">
-            <h2>Access portals</h2>
+            <h2>Training portals</h2>
             <small className="status">
               <i className={online ? "" : "offline"} />
               {online ? "System online" : "Offline"}
@@ -144,7 +145,7 @@ function Landing({
             ))}
           </div>
           <small className="demoNote">
-            Training workspaces use sample data. SOS drills do not dispatch an
+            These portals use sample data. SOS drills do not dispatch an
             ambulance.
           </small>
         </div>
@@ -186,7 +187,7 @@ function Landing({
             ))}
           </div>
           <button onClick={() => enter("patient", true)}>
-            <Siren /> Emergency SOS
+            <Siren /> Start SOS drill
           </button>
         </section>
       </main>

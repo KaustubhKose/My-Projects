@@ -90,7 +90,7 @@ def run(base, browser):
     capture(patient,'02-directory','#hospitals',element_only=True)
     patient.locator('#hospitals').scroll_into_view_if_needed()
     snap(patient,'directory')
-    click(patient,'Emergency SOS')
+    click(patient,'Start SOS drill')
     click(patient,'Confirm emergency SOS')
     click(patient,'Skip to OTP')
     click(patient,'Auto-fill 123456')
